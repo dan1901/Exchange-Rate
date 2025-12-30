@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exchange Rate Chart</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Exchange Rate Chart</h1>
+            <p class="subtitle">실시간 환율 그래프</p>
+        </header>
+
+        <!-- 탭 네비게이션 -->
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="overview">주요 통화 현황</button>
+            <button class="tab-btn" data-tab="compare">개별 환율 조회</button>
+        </nav>
+
+        <!-- 탭 1: 주요 통화 현황 (원화 기준 멀티 그래프) -->
+        <section id="overview" class="tab-content active">
+            <div class="section-header">
+                <h2>원화(KRW) 기준 주요 통화 환율</h2>
+                <p class="section-desc">최근 14일간 환율 추이</p>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="multiChart"></canvas>
+            </div>
+
+            <div class="currency-cards">
+                <div class="currency-card" data-currency="usd">
+                    <div class="card-header">
+                        <span class="currency-flag">🇺🇸</span>
+                        <span class="currency-code">USD</span>
+                    </div>
+                    <div class="card-rate" id="rate-usd">-</div>
+                    <div class="card-change" id="change-usd">-</div>
+                </div>
+                <div class="currency-card" data-currency="jpy">
+                    <div class="card-header">
+                        <span class="currency-flag">🇯🇵</span>
+                        <span class="currency-code">JPY (100엔)</span>
+                    </div>
+                    <div class="card-rate" id="rate-jpy">-</div>
+                    <div class="card-change" id="change-jpy">-</div>
+                </div>
+                <div class="currency-card" data-currency="eur">
+                    <div class="card-header">
+                        <span class="currency-flag">🇪🇺</span>
+                        <span class="currency-code">EUR</span>
+                    </div>
+                    <div class="card-rate" id="rate-eur">-</div>
+                    <div class="card-change" id="change-eur">-</div>
+                </div>
+                <div class="currency-card" data-currency="cny">
+                    <div class="card-header">
+                        <span class="currency-flag">🇨🇳</span>
+                        <span class="currency-code">CNY</span>
+                    </div>
+                    <div class="card-rate" id="rate-cny">-</div>
+                    <div class="card-change" id="change-cny">-</div>
+                </div>
+                <div class="currency-card" data-currency="gbp">
+                    <div class="card-header">
+                        <span class="currency-flag">🇬🇧</span>
+                        <span class="currency-code">GBP</span>
+                    </div>
+                    <div class="card-rate" id="rate-gbp">-</div>
+                    <div class="card-change" id="change-gbp">-</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 탭 2: 개별 환율 조회 -->
+        <section id="compare" class="tab-content">
+            <div class="section-header">
+                <h2>개별 환율 조회</h2>
+                <p class="section-desc">기준 통화와 대상 통화를 선택하여 환율을 조회합니다</p>
+            </div>
+
+            <div class="controls">
+                <div class="control-group">
+                    <label for="baseCurrency">기준 통화</label>
+                    <select id="baseCurrency">
+                        <option value="usd" selected>USD (미국 달러)</option>
+                        <option value="eur">EUR (유로)</option>
+                        <option value="krw">KRW (한국 원)</option>
+                        <option value="jpy">JPY (일본 엔)</option>
+                        <option value="gbp">GBP (영국 파운드)</option>
+                        <option value="cny">CNY (중국 위안)</option>
+                    </select>
+                </div>
+
+                <div class="exchange-icon">→</div>
+
+                <div class="control-group">
+                    <label for="targetCurrency">대상 통화</label>
+                    <select id="targetCurrency">
+                        <option value="krw" selected>KRW (한국 원)</option>
+                        <option value="usd">USD (미국 달러)</option>
+                        <option value="eur">EUR (유로)</option>
+                        <option value="jpy">JPY (일본 엔)</option>
+                        <option value="gbp">GBP (영국 파운드)</option>
+                        <option value="cny">CNY (중국 위안)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="period">기간</label>
+                    <select id="period">
+                        <option value="7">최근 7일</option>
+                        <option value="14">최근 14일</option>
+                        <option value="30" selected>최근 30일</option>
+                        <option value="90">최근 90일</option>
+                    </select>
+                </div>
+
+                <button id="fetchBtn" class="btn-primary">조회</button>
+            </div>
+
+            <div class="rate-display">
+                <div class="rate-main">
+                    <span id="displayBase">1 USD</span>
+                    <span class="equals">=</span>
+                    <span id="displayRate">-</span>
+                    <span id="displayTarget">KRW</span>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="singleChart"></canvas>
+            </div>
+
+            <div class="info-panel">
+                <div class="info-item">
+                    <span class="label">현재 환율</span>
+                    <span id="currentRate" class="value">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">최고</span>
+                    <span id="highRate" class="value">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">최저</span>
+                    <span id="lowRate" class="value">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">변동률</span>
+                    <span id="changeRate" class="value">-</span>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>Data provided by <a href="https://github.com/fawazahmed0/exchange-api" target="_blank">fawazahmed0/exchange-api</a></p>
+        </footer>
+    </div>
+
+    <div id="loading" class="loading hidden">
+        <div class="spinner"></div>
+        <p>데이터를 불러오는 중...</p>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
